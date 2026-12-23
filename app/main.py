@@ -26,7 +26,7 @@ async def lifespan(app: FastAPI):
             await app.state.redis.aclose()
     finally:
         await app.state.db.dispose()
-        
+
 app = FastAPI(
     title="Tomato Live",
     version="0.1.0",
@@ -39,18 +39,18 @@ async def root():
         "service": "tomato-live",
         "version": "0.1.0"
     }
-    
+
 @app.get("/ready")
 async def readiness(request: Request):
     try:
         async with asyncio.timeout(3):
             async with request.app.state.db.connect() as conn:
                 await conn.execute(text("SELECT 1"))
-                
+
             await request.app.state.redis.ping()
     except (SQLAlchemyError, RedisError, TimeoutError, OSError):
-        logger.warning("Infrastructure readiness check faled")
-        
+        logger.warning("Infrastructure readiness check failed")
+
         return JSONResponse(
             status_code=503,
             content={
@@ -60,14 +60,14 @@ async def readiness(request: Request):
                 }
             },
         )
-    
-    return {"status": "ok"}
 
-    
+    return {"status": "ready"}
+
+
 @app.get("/health")
 async def health():
     return {
         "status": "ok",
         "service": "tomato-live"
     }
-    
+
