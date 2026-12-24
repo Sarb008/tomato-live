@@ -14,6 +14,9 @@ RUN groupadd --system tomato && \
 
 COPY --chown=tomato:tomato app ./app
 
+COPY --chown=tomato:tomato alembic.ini .
+COPY --chown=tomato:tomato migrations ./migrations
+
 USER tomato
 
 EXPOSE 8000

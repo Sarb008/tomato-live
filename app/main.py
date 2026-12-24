@@ -12,11 +12,17 @@ from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 from redis.exceptions import RedisError
 
+from app.actors import router as actors_router
+from app.evaluation import router as evaluation_router
+from app.errors import register_error_handlers
+from app.security import signing_secret
+
 
 logger = logging.getLogger(__name__)
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    signing_secret()
     app.state.db = create_database_engine()
     try:
         app.state.redis = create_redis_client()
@@ -32,6 +38,11 @@ app = FastAPI(
     version="0.1.0",
     lifespan=lifespan,
 )
+
+register_error_handlers(app)
+
+app.include_router(actors_router)
+app.include_router(evaluation_router)
 
 @app.get("/")
 async def root():

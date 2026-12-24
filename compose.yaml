@@ -12,6 +12,8 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Database password required}
       POSTGRES_HOST: postgres
       REDIS_URL: redis://redis:6379/0
+      JWT_SECRET: ${JWT_SECRET:?JWT secret required}
+      ENABLE_EVAL_ACTORS: ${ENABLE_EVAL_ACTORS:-false}
 
     ports:
       - "127.0.0.1:8000:8000"
