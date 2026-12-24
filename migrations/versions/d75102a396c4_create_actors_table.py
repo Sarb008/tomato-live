@@ -1,7 +1,7 @@
 """create actors table
 
 Revision ID: d75102a396c4
-Revises: 
+Revises:
 Create Date: 2026-12-24 03:39:26.994682
 
 """

@@ -5,14 +5,13 @@ from uuid import UUID
 
 import jwt
 
-from fastapi import Depends, HTTPException
+from fastapi import Depends, HTTPException, Request
 from fastapi.security import (
     HTTPAuthorizationCredentials,
     HTTPBearer,
 )
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.dependencies import get_session
 from app.models import Actor
 
 
@@ -56,8 +55,8 @@ def invalid_credentials() -> HTTPException:
 
 
 async def get_current_actor(
+    request: Request,
     credentials: HTTPAuthorizationCredentials | None = Depends(bearer),
-    session: AsyncSession = Depends(get_session),
 ) -> Actor:
     if credentials is None:
         raise invalid_credentials()
@@ -82,9 +81,15 @@ async def get_current_actor(
     except (jwt.InvalidTokenError, ValueError):
         raise invalid_credentials()
 
-    actor = await session.get(Actor, actor_id)
+    async with AsyncSession(
+        request.app.state.db,
+        expire_on_commit=False,
+    ) as session:
+        actor = await session.get(Actor, actor_id)
 
-    if actor is None or actor.role != payload["role"]:
-        raise invalid_credentials()
+        if actor is None or actor.role != payload["role"]:
+            raise invalid_credentials()
+
+        session.expunge(actor)
 
     return actor

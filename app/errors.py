@@ -21,6 +21,7 @@ def register_error_handlers(app: FastAPI):
             403: "FORBIDDEN",
             404: "NOT_FOUND",
             409: "CONFLICT",
+            422: "VALIDATION_ERROR",
             429: "RATE_LIMITED",
         }
 

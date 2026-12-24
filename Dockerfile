@@ -16,6 +16,7 @@ COPY --chown=tomato:tomato app ./app
 
 COPY --chown=tomato:tomato alembic.ini .
 COPY --chown=tomato:tomato migrations ./migrations
+COPY --chown=tomato:tomato scripts ./scripts
 
 USER tomato
 

@@ -1,3 +1,5 @@
+import os
+
 from contextlib import asynccontextmanager
 from fastapi import FastAPI, Request
 from app.infrastructure import (
@@ -16,6 +18,11 @@ from app.actors import router as actors_router
 from app.evaluation import router as evaluation_router
 from app.errors import register_error_handlers
 from app.security import signing_secret
+from app.orders import router as orders_router
+from app.payments import router as payments_router
+from app.riders import router as riders_router
+from app.tracking import router as tracking_router
+from app.support import router as support_router
 
 
 logger = logging.getLogger(__name__)
@@ -23,6 +30,8 @@ logger = logging.getLogger(__name__)
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     signing_secret()
+    if (os.getenv("PAYMENT_WEBHOOK_SECRET") is None) or (len(os.getenv("PAYMENT_WEBHOOK_SECRET")) == 0):
+        raise RuntimeError("Payment webhook secret is missing")
     app.state.db = create_database_engine()
     try:
         app.state.redis = create_redis_client()
@@ -43,6 +52,11 @@ register_error_handlers(app)
 
 app.include_router(actors_router)
 app.include_router(evaluation_router)
+app.include_router(orders_router)
+app.include_router(payments_router)
+app.include_router(riders_router)
+app.include_router(tracking_router)
+app.include_router(support_router)
 
 @app.get("/")
 async def root():
@@ -81,4 +95,3 @@ async def health():
         "status": "ok",
         "service": "tomato-live"
     }
-
