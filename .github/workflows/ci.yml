@@ -1,0 +1,31 @@
+name: backend-verification
+on: [push, pull_request]
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: pip install -r requirements.txt -r requirements-dev.txt
+      - run: python -m pytest -q
+      - name: Start isolated test stack
+        run: |
+          cat > .env <<EOF
+          POSTGRES_DB=tomato_live
+          POSTGRES_USER=tomato
+          POSTGRES_PASSWORD=$(python -c 'import secrets; print(secrets.token_hex(24))')
+          JWT_SECRET=$(python -c 'import secrets; print(secrets.token_hex(32))')
+          ENABLE_EVAL_ACTORS=true
+          PAYMENT_WEBHOOK_SECRET=whsec_aiopen_r2_test
+          EOF
+          docker compose up -d --build --wait
+      - run: docker compose exec -T api python -m alembic check
+      - run: docker compose exec -T api python scripts/verify.py
+      - run: docker compose exec -T api python scripts/simulate.py --orders 10 --riders 5 --seconds 60
+      - if: failure()
+        run: docker compose logs --tail=100
+      - if: always()
+        run: docker compose down -v
