@@ -12,7 +12,7 @@ Open `.env` in VS Code. Keep the existing PostgreSQL password and JWT secret. En
 ENABLE_EVAL_ACTORS=true
 PAYMENT_WEBHOOK_SECRET=whsec_aiopen_r2_test
 GEMINI_API_KEY=
-GEMINI_MODEL=gemini-2.5-flash
+GEMINI_MODEL=gemini-3.5-flash-lite
 ```
 
 Set `GEMINI_API_KEY` to your private valid Gemini key for model-backed support. Without it, support is explicitly marked deterministic. Do not commit `.env`. For a fresh setup copy `.env.example` to `.env`, generate random PostgreSQL and JWT secrets, set the evaluation settings, and run:

@@ -16,7 +16,7 @@ services:
       ENABLE_EVAL_ACTORS: ${ENABLE_EVAL_ACTORS:-false}
       PAYMENT_WEBHOOK_SECRET: ${PAYMENT_WEBHOOK_SECRET:?Webhook secret required}
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}
-      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-2.5-flash}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-3.5-flash-lite}
 
     ports:
       - "127.0.0.1:8000:8000"
